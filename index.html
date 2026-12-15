@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ServiceStatusOracle — is it actually up?</title>
+<meta name="description" content="On-chain health record for web services and APIs, judged by GenLayer validators fetching the service live.">
+<style>
+  :root{
+    --bg:#070b12; --panel:#0e1622; --panel2:#111c2c; --line:#1d2c42;
+    --text:#e8f0f8; --muted:#93a7bd; --accent:#38bdf8; --green:#34d399;
+    --amber:#fbbf24; --red:#f87171; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(900px 480px at 80% -10%,#0c2a44 0,var(--bg) 55%);color:var(--text);font-family:var(--sans);line-height:1.55}
+  main{max-width:880px;margin:0 auto;padding:28px 18px 64px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  h1{font-size:clamp(30px,6vw,46px);line-height:1.08;margin:8px 0 10px}
+  h2{font-size:20px;margin:34px 0 12px}
+  p{color:var(--muted)}
+  a{color:var(--accent)}
+  .lede{font-size:17px;max-width:62ch}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .stat b{display:block;font-size:26px}
+  .stat span{color:var(--muted);font-size:13px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px}
+  .card h3{margin:0 0 4px;font-size:18px}
+  .url{font-family:var(--mono);font-size:12px;color:var(--muted);word-break:break-all}
+  .badge{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;margin:10px 0}
+  .ok{background:#052e22;color:var(--green);border:1px solid #14532d}
+  .down{background:#2e0d0d;color:var(--red);border:1px solid #7f1d1d}
+  .rows{font-family:var(--mono);font-size:13px}
+  .rows div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px dashed var(--line)}
+  .rows span{color:var(--muted)}
+  .bar{height:8px;background:#16233a;border-radius:99px;overflow:hidden;margin:8px 0 2px}
+  .bar i{display:block;height:100%;background:var(--green)}
+  .bar i.zero{background:var(--red);width:4%!important}
+  ol.flow{padding-left:20px;color:var(--muted)}
+  ol.flow b{color:var(--text)}
+  code{font-family:var(--mono);font-size:.92em;background:#0a1424;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+  .builder{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+  input,textarea,select{width:100%;background:#0a1424;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--sans);font-size:15px}
+  textarea{min-height:74px;resize:vertical}
+  .err{color:var(--red);font-size:13px;min-height:18px;margin-top:8px}
+  pre{background:#050a12;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;font-family:var(--mono);font-size:13px;white-space:pre-wrap;word-break:break-word}
+  button{background:var(--accent);color:#04121f;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:15px;cursor:pointer;margin-top:12px}
+  button:active{transform:translateY(1px)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  td:first-child{font-family:var(--mono);white-space:nowrap}
+  footer{margin-top:44px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">GenLayer Intelligent Contract · Studio chain 61999</div>
+  <h1>ServiceStatusOracle</h1>
+  <p class="lede">Is it actually up — and serving what it claims? Anyone registers a web service or API with a plain-language expectation of a healthy response. Anyone probes it. GenLayer validators fetch the URL live and their LLMs classify it <b>OPERATIONAL</b>, <b>DEGRADED</b> or <b>DOWN</b> under consensus, so uptime comes from the on-chain probe record, not self-reporting.</p>
+
+  <div class="stats">
+    <div class="stat"><b>2</b><span>services registered on-chain</span></div>
+    <div class="stat"><b>2</b><span>live probes, both directions proven</span></div>
+    <div class="stat"><b>1</b><span>incident opened by a DOWN probe</span></div>
+    <div class="stat"><b>0</b><span>funds held — record only</span></div>
+  </div>
+
+  <h2>Live on-chain record</h2>
+  <div class="cards">
+    <section class="card">
+      <h3>#1 · Example Domain</h3>
+      <div class="url">https://example.com</div>
+      <span class="badge ok">OPERATIONAL · SERVING_AS_EXPECTED</span>
+      <div class="bar"><i style="width:100%"></i></div>
+      <div class="rows">
+        <div><span>uptime</span><b>10000 bps (100%)</b></div>
+        <div><span>probes</span><b>1 operational / 1 total</b></div>
+        <div><span>incident</span><b>none</b></div>
+        <div><span>consecutive failures</span><b>0</b></div>
+      </div>
+      <p>Probe tx <a href="https://explorer-studio.genlayer.com/address/0x193678c1e3b1107587971a19B2476982aF103AD1">on explorer</a> · <code>0x11807654…a1c4</code></p>
+    </section>
+    <section class="card">
+      <h3>#2 · Example Missing Page</h3>
+      <div class="url">404 URL, dashboard expectation</div>
+      <span class="badge down">DOWN · UNREACHABLE</span>
+      <div class="bar"><i class="zero"></i></div>
+      <div class="rows">
+        <div><span>uptime</span><b>0 bps (0%)</b></div>
+        <div><span>probes</span><b>0 operational / 1 total</b></div>
+        <div><span>incident</span><b>open (1 opened)</b></div>
+        <div><span>consecutive failures</span><b>1</b></div>
+      </div>
+      <p>Probe tx <a href="https://explorer-studio.genlayer.com/address/0x193678c1e3b1107587971a19B2476982aF103AD1">on explorer</a> · <code>0x5f967204…996c</code></p>
+    </section>
+  </div>
+  <p>Both directions of the incident lifecycle are proven on-chain: a healthy service classified operational against its stated expectation, and a broken endpoint classified down with an incident opened. The next operational probe on service #2 resolves that incident.</p>
+
+  <h2>How it works</h2>
+  <ol class="flow">
+    <li><b>Register</b> — <code>register_service(name, url, expectation)</code>. The expectation is plain language: “JSON with status ok”, “landing page naming the product”.</li>
+    <li><b>Probe</b> — <code>probe(service_id)</code>. Validators fetch the URL live; LLMs classify <b>OPERATIONAL / DEGRADED / DOWN</b> with a reason code (<code>SERVING_AS_EXPECTED</code>, <code>PARTIAL_OR_DEGRADED_CONTENT</code>, <code>MAINTENANCE_NOTICE</code>, <code>ERROR_PAGE</code>, <code>CONTENT_MISMATCH</code>, <code>UNREACHABLE</code>). Consensus is over the canonical <code>STATUS|REASON</code> string only, never free-text prose.</li>
+    <li><b>Incident</b> — a non-operational probe opens an incident; the next operational probe resolves it. Counters accumulate on-chain.</li>
+    <li><b>Retire</b> — the registrant calls <code>retire_service(service_id)</code>; probes stop.</li>
+  </ol>
+  <p>Fetched pages are untrusted evidence: bounded, and any embedded instructions are explicitly ignored. Agents can gate payments, routing or alerts on a single <code>get_uptime_bps</code> or <code>get_service</code> read.</p>
+
+  <h2>Contract interface</h2>
+  <table>
+    <tr><th>Method</th><th>What it does</th></tr>
+    <tr><td>register_service(name, url, expectation)</td><td>Register a service; returns its id. Name 1–64 chars, http(s) URL ≤300, expectation 10–400.</td></tr>
+    <tr><td>probe(service_id)</td><td>Validators fetch live and classify under consensus; updates counters and incident state.</td></tr>
+    <tr><td>retire_service(service_id)</td><td>Registrant-only; stops further probes.</td></tr>
+    <tr><td>get_service(service_id)</td><td>Full JSON record: status, reason, counters, incidents.</td></tr>
+    <tr><td>get_uptime_bps(service_id)</td><td>Operational probes / total probes in basis points (10000 = 100%).</td></tr>
+    <tr><td>get_service_count()</td><td>Number of registered services.</td></tr>
+  </table>
+
+  <h2>Payload builder</h2>
+  <div class="builder">
+    <p style="margin-top:0">Build a validated call payload mirroring the contract limits, then send it to the contract in GenLayer Studio.</p>
+    <label for="method">Method</label>
+    <select id="method">
+      <option value="register_service">register_service</option>
+      <option value="probe">probe</option>
+      <option value="retire_service">retire_service</option>
+      <option value="get_service">get_service (view)</option>
+      <option value="get_uptime_bps">get_uptime_bps (view)</option>
+    </select>
+    <div id="registerFields">
+      <label for="name">Service name (1–64 chars)</label>
+      <input id="name" maxlength="80" placeholder="My API">
+      <label for="url">URL (http/https, ≤300 chars)</label>
+      <input id="url" placeholder="https://api.example.com/health">
+      <label for="expectation">Healthy expectation (10–400 chars)</label>
+      <textarea id="expectation" placeholder="JSON response containing status ok and a version field"></textarea>
+    </div>
+    <div id="idField" hidden>
+      <label for="sid">Service id</label>
+      <input id="sid" type="number" min="1" step="1" value="1">
+    </div>
+    <div class="err" id="err"></div>
+    <pre id="out"></pre>
+    <button id="copy" type="button">Copy payload</button>
+  </div>
+
+  <footer>
+    Contract <code>0x193678c1e3b1107587971a19B2476982aF103AD1</code> on GenLayer Studio (chain 61999) ·
+    <a href="https://explorer-studio.genlayer.com/address/0x193678c1e3b1107587971a19B2476982aF103AD1">explorer</a> ·
+    deploy tx <code>0x188cae3d…f3fb217c2</code>. Single-file app, no build step, no CDN.
+  </footer>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  function build(){
+    const m = $('method').value;
+    $('registerFields').hidden = m !== 'register_service';
+    $('idField').hidden = m === 'register_service';
+    let args = [], err = '';
+    if(m === 'register_service'){
+      const name = $('name').value.trim(), url = $('url').value.trim(), exp = $('expectation').value.trim();
+      if(!name || name.length > 64) err = 'Name must be 1–64 chars.';
+      else if(url.length > 300 || !/^https?:\/\//.test(url)) err = 'URL must start with http:// or https:// and be ≤300 chars.';
+      else if(exp.length < 10 || exp.length > 400) err = 'Expectation must be 10–400 chars.';
+      args = [name, url, exp];
+    } else {
+      const id = Number($('sid').value);
+      if(!Number.isInteger(id) || id < 1) err = 'Service id must be a positive integer.';
+      args = [id];
+    }
+    $('err').textContent = err;
+    $('out').textContent = JSON.stringify({
+      contract: '0x193678c1e3b1107587971a19B2476982aF103AD1',
+      chain_id: 61999, method: m, args
+    }, null, 2);
+  }
+  ['method','name','url','expectation','sid'].forEach(id => $(id).addEventListener('input', build));
+  $('copy').addEventListener('click', async () => {
+    try{ await navigator.clipboard.writeText($('out').textContent); $('copy').textContent = 'Copied'; }
+    catch(e){ $('copy').textContent = 'Copy failed — select manually'; }
+    setTimeout(() => $('copy').textContent = 'Copy payload', 1600);
+  });
+  build();
+</script>
+</body>
+</html>
